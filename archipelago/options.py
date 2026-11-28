@@ -147,7 +147,6 @@ class ChangePlayerColour(Choice):
     
     default = 0
 
-
 class ChangeNeutrals(Choice):
     """Choose if you want neutral creatures to be aggressive or removed."""
     display_name = "Change Neutrals"

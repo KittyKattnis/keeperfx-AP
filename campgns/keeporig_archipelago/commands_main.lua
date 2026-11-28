@@ -209,6 +209,7 @@ function OnItemManufactured(item, item_type)
       end
 end
 
+GoldSlabsMinedByPlayer = GoldSlabsMinedByPlayer or 0
 function OnGoldVeinMined(player, x, y)
       if player == PLAYER0 then
             GoldSlabsMinedByPlayer = GoldSlabsMinedByPlayer + 1 or 1

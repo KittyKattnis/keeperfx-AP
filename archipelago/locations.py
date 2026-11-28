@@ -225,14 +225,18 @@ for entry in (enums.KeeperDoorName, enums.KeeperFXDoorName):
         location_code += 1
         LOCATION_NAME_TO_ID[f"{enums.MANUFACTURE}{item}"] = location_code
 
+
+# mining gold:
+# 50: location 20001
+# 200: location 20002
+# 500: location 20003
+# 1000: location 20004
+# 2500: location 20005
+
     #Other checks you can do anywhere
 
     #First times:
 
-    #Attract specific creature for first time (from Portal)
-    #cast spell for first time
-    #place room for first time
-    #Manufacture (or place?) trap/door for first time
     #convert a creature (maybe one for each hero type!)
     #create skeleton/ghost/vampire
     #get a creature to level X (not sure how this would play with conversions/neutrals/recipes)
@@ -242,7 +246,6 @@ for entry in (enums.KeeperDoorName, enums.KeeperFXDoorName):
     #Attract X creatures total (25/50/100/250/500/1000)
         #I don't know if this is actually doable - can you keep a count on how many creatures have been attracted in total, will this save/update midgame?
         #Can the game tell the difference between attraction from portal and finding neutrals/conversions/generating skeletons or vamps/scavenging/temple recipe?
-    #Mine X gold (50k/200k/500k/1M/2.5M)
     #Create X Imps (25/50/100/250/500/1000)
     #Create X Skeletons (5/10/25/50/100/250)
     #Create X Ghosts (5/10/25/50/100/250)

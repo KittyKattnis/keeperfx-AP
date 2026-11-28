@@ -362,11 +362,11 @@ class KeeperProgressiveName(StrEnum):
     PROGRESSIVE_STARTING_GOLD = "Progressive Starting Gold"  #Increase starting gold by 1250 (starts at 2500)
     PROGRESSIVE_PORTAL_SPEED = "Progressive Portal Speed"  #Increases Portal speed (decreases wait) by 125 (starts at 750)
     PROGRESSIVE_HAND_SIZE = "Progressive Hand Size"  #Increases Hand size by 2 (starts at 4)
+    PROGRESSIVE_EFFICIENCY = "Progressive Efficiency" #Increases train/work/research/scavenge efficiency by 12.5% (starts at 100%)
+    PROGRESSIVE_STARTING_IMPS = "Progressive Starting Imps" #Increases starting Imps (start 4)
 
-
-#    #Others e.g. progressive starting imps number/level, progressive auto-researched (e.g. at 1, bridge/guardpost and SOE are unlocked, at 2, workshop and speed are unlocked and so on (IF THOSE ARE UNLOCKED)),
+#    #Others e.g. progressive auto-researched (e.g. at 1, bridge/guardpost and SOE are unlocked, at 2, workshop and speed are unlocked and so on (IF THOSE ARE UNLOCKED)),
 #    #progressive auto-manufacturing (at 1, you get an alarm/gas trap and wooden door at start, at 2 you get a lightning trap and braced door, at 3 you get WOP trap and iron door, at 4 you get lava/boulder and magic door (IF THOSE ARE UNLOCKED))
-
 
 class KeeperProgressive(IntEnum):
     PROGRESSIVE_LEVEL_CAP = 701  #Increase max creature level by 1 (starts max level 3)
@@ -374,6 +374,8 @@ class KeeperProgressive(IntEnum):
     PROGRESSIVE_STARTING_GOLD = 703  #Increase starting gold by 1250 (starts at 2500)
     PROGRESSIVE_PORTAL_SPEED = 704  #Increases Portal speed (decreases wait) by 125 (starts at 750)
     PROGRESSIVE_HAND_SIZE = 705  #Increases hand size by 2 (starts at 4)
+    PROGRESSIVE_EFFICIENCY = 706 #Increases train/work/research/scavenge efficiency by 12.5% (starts at 100%)
+    PROGRESSIVE_STARTING_IMPS = 707 #Increases starting Imps (start 4)
 
 
 class KeeperHeroName(StrEnum):
