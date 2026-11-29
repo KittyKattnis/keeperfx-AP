@@ -702,6 +702,7 @@ static void keeper_gameplay_loop(void)
     game.game_kind = GKind_Unset;
 
     api_event("GAME_ENDED");
+    lua_on_game_exit(player->victory_state != VicS_Undecided);
 }
 
 
