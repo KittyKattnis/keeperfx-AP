@@ -181,8 +181,16 @@ for entry in (enums.KeeperGoodTempleLocations, enums.KeeperBadTempleLocations, e
         location_code += 1
         LOCATION_NAME_TO_ID[get_val(recipe)] = location_code
 
+# Base creatures (12001-12016), Imp (12017), FX creatures (12018 onwards)
 location_code = 12000
-for entry in ((enums.KeeperImpName, enums.KeeperTunnellerName, enums.KeeperKnightName, enums.KeeperAvatarName), enums.KeeperCreatureName, enums.KeeperFXCreatureName, enums.KeeperHeroName, enums.KeeperFXHeroName):
+for entry in (enums.KeeperCreatureName, (enums.KeeperImpName,), enums.KeeperFXCreatureName):
+    for creature in entry:
+        location_code += 1
+        LOCATION_NAME_TO_ID[f"{enums.ATTRACT}{creature}"] = location_code
+
+# Base heroes (12101-12110), Tunneller, Knight, Avatar (12111-12113), FX heroes (12114 onwards)
+location_code = 12100
+for entry in (enums.KeeperHeroName, (enums.KeeperTunnellerName, enums.KeeperKnightName, enums.KeeperAvatarName), enums.KeeperFXHeroName):
     for creature in entry:
         location_code += 1
         LOCATION_NAME_TO_ID[f"{enums.ATTRACT}{creature}"] = location_code
@@ -192,6 +200,8 @@ for room in enums.KeeperRoomName:
     location_code += 1
     LOCATION_NAME_TO_ID[f"{enums.BUILD}{room}"] = location_code
 
+#non_research_spells excluded for now. One day down the line we can look at allowing these to be researched too, but for now let's not :)
+# Base spells (Sight of Evil to Destroy Walls - 14001-14014), FX spells (14015+)
 non_research_spells = {enums.KeeperPowerName.POWER_HAND, enums.KeeperPowerName.POWER_SLAP, enums.KeeperPowerName.POWER_POSSESS, enums.KeeperPowerName.POWER_IMP}
 location_code = 14000
 for entry in (enums.KeeperPowerName, enums.KeeperFXPowerName):
@@ -201,22 +211,32 @@ for entry in (enums.KeeperPowerName, enums.KeeperFXPowerName):
         location_code += 1
         LOCATION_NAME_TO_ID[f"{enums.RESEARCH}{power}"] = location_code
 
+#Base traps (15001-15006), FX traps (15007+)
 location_code = 15000
-for entry in (enums.KeeperTrapName, enums.KeeperDoorName, enums.KeeperFXTrapName, enums.KeeperFXDoorName):
+for entry in (enums.KeeperTrapName, enums.KeeperFXTrapName):
+    for item in entry:
+        location_code += 1
+        LOCATION_NAME_TO_ID[f"{enums.MANUFACTURE}{item}"] = location_code
+
+#Base doors (15101-15104), FX doors (15105+)
+location_code = 15100
+for entry in (enums.KeeperDoorName, enums.KeeperFXDoorName):
     for item in entry:
         location_code += 1
         LOCATION_NAME_TO_ID[f"{enums.MANUFACTURE}{item}"] = location_code
 
 
+# mining gold:
+# 50: location 20001
+# 200: location 20002
+# 500: location 20003
+# 1000: location 20004
+# 2500: location 20005
 
     #Other checks you can do anywhere
 
     #First times:
 
-    #Attract specific creature for first time (from Portal)
-    #cast spell for first time
-    #place room for first time
-    #Manufacture (or place?) trap/door for first time
     #convert a creature (maybe one for each hero type!)
     #create skeleton/ghost/vampire
     #get a creature to level X (not sure how this would play with conversions/neutrals/recipes)
@@ -226,7 +246,6 @@ for entry in (enums.KeeperTrapName, enums.KeeperDoorName, enums.KeeperFXTrapName
     #Attract X creatures total (25/50/100/250/500/1000)
         #I don't know if this is actually doable - can you keep a count on how many creatures have been attracted in total, will this save/update midgame?
         #Can the game tell the difference between attraction from portal and finding neutrals/conversions/generating skeletons or vamps/scavenging/temple recipe?
-    #Mine X gold (50k/200k/500k/1M/2.5M)
     #Create X Imps (25/50/100/250/500/1000)
     #Create X Skeletons (5/10/25/50/100/250)
     #Create X Ghosts (5/10/25/50/100/250)
@@ -482,8 +501,8 @@ def create_regular_locations(world: DungeonKeeperWorld) -> None:
         room_region = world.get_region(label)
         region_list = [label]
         if room == enums.KeeperRoomName.LAIR:
-            region_list.extend(f"{enums.ATTRACT}{creature.value}" for creature in enums.KeeperCreatureName if creature.value != enums.KeeperImpName)
-            region_list.extend(f"{enums.ATTRACT}{creature.value}" for creature in enums.KeeperHeroName if world.options.AddHeroes)
+            region_list.extend(f"{enums.ATTRACT}{creature.value}" for creature in enums.KeeperCreatureName if world.options.CreatureType != 1) #creature or both
+            region_list.extend(f"{enums.ATTRACT}{creature.value}" for creature in enums.KeeperHeroName if world.options.CreatureType != 0) #heroes or both
             region_list.extend(f"{enums.ATTRACT}{creature.value}" for creature in enums.KeeperFXCreatureName if world.options.KeeperFXCreatures)
             region_list.extend(f"{enums.ATTRACT}{creature.value}" for creature in enums.KeeperFXHeroName if world.options.KeeperFXHeroes)
             if world.options.IncludeTunnellersInPool:
