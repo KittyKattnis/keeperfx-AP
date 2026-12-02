@@ -30,6 +30,7 @@ struct Room;
 void lua_on_chatmsg(PlayerNumber plyr_idx, char *msg);
 void lua_on_game_start();
 void lua_on_game_load();
+void lua_on_game_exit(TbBool is_game_over);
 void lua_on_item_received(int itemid);
 void lua_on_game_tick();
 void lua_on_gold_mined(PlayerNumber player, MapSlabCoord x_pos, MapSlabCoord y_pos);
