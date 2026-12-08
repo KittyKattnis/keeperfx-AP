@@ -25,7 +25,9 @@ def create_and_connect_regions(world: DungeonKeeperWorld) -> None:
 
 
 def create_all_regions(world: DungeonKeeperWorld) -> None:
-    world.multiworld.regions += [Region(enums.OVERWORLD, world.player, world.multiworld)]
+    world.multiworld.regions += [Region(enums.OVERWORLD, world.player, world.multiworld),
+                                 Region(enums.IN_GAME, world.player, world.multiworld)]
+
     for level in enums.KeeperLevelName:
         world.multiworld.regions += [Region(level, world.player, world.multiworld)]
 
@@ -46,6 +48,7 @@ def connect_regions(world: DungeonKeeperWorld) -> None:
     # Luckily, once you've submitted your regions to multiworld.regions,
     # you can get them at any time using world.get_region(...).
     overworld = world.get_region(enums.OVERWORLD)
+    in_game = world.get_region(enums.IN_GAME)
     eversmile = world.get_region(get_val(enums.KeeperLevelName.LEVEL_001))
     cosyton = world.get_region(get_val(enums.KeeperLevelName.LEVEL_002))
     waterdreamwarm = world.get_region(get_val(enums.KeeperLevelName.LEVEL_003))
@@ -71,35 +74,55 @@ def connect_regions(world: DungeonKeeperWorld) -> None:
     # Entrances are inherently one-way, but crucially, AP assumes you can always return to the origin region.
     # One way to create an Entrance is by calling the Entrance constructor.
     overworld.connect(eversmile, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_001.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_001.value, world.player))
+    eversmile.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_001.value})")
     overworld.connect(cosyton, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_002.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_002.value, world.player))
+    cosyton.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_002.value})")
     overworld.connect(waterdreamwarm, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_003.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_003.value, world.player))
+    waterdreamwarm.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_003.value})")
     overworld.connect(flowerhat, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_004.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_004.value, world.player))
+    flowerhat.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_004.value})")
     overworld.connect(lushmeadow, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_005.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_005.value, world.player))
+    lushmeadow.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_005.value})")
     overworld.connect(snuggledell, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_006.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_006.value, world.player))
+    snuggledell.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_006.value})")
     overworld.connect(wishvale, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_007.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_007.value, world.player))
+    wishvale.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_007.value})")
     overworld.connect(tickle, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_008.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_008.value, world.player))
+    tickle.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_008.value})")
     overworld.connect(moonbrushwood, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_009.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_009.value, world.player))
+    moonbrushwood.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_009.value})")
     overworld.connect(nevergrim, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_010.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_010.value, world.player))
+    nevergrim.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_010.value})")
     overworld.connect(hearth, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_011.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_011.value, world.player) & (state.count(enums.KeeperProgressiveName.PROGRESSIVE_LEVEL_CAP.value, world.player) >= 2))
+    hearth.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_011.value})")
     overworld.connect(elfsdance, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_012.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_012.value, world.player))
+    elfsdance.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_012.value})")
     overworld.connect(buffyoak, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_013.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_013.value, world.player))
+    buffyoak.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_013.value})")
     overworld.connect(sleepiburgh, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_014.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_014.value, world.player))
+    sleepiburgh.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_014.value})")
     overworld.connect(woodlyrhyme, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_015.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_015.value, world.player))
+    woodlyrhyme.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_015.value})")
     overworld.connect(tulipscent, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_016.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_016.value, world.player))
+    tulipscent.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_016.value})")
     overworld.connect(mirthshire, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_017.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_017.value, world.player) & (state.count(enums.KeeperProgressiveName.PROGRESSIVE_LEVEL_CAP.value, world.player) >= 3))
+    mirthshire.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_017.value})")
     overworld.connect(blaiseend, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_018.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_018.value, world.player) & (state.count(enums.KeeperProgressiveName.PROGRESSIVE_LEVEL_CAP.value, world.player) >= 5) & state.has_group("Creatures", world.player, count=10))
+    blaiseend.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_018.value})")
     overworld.connect(mistle, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_019.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_019.value, world.player))
+    mistle.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_019.value})")
     overworld.connect(skybirdtrill, f"{enums.OVERWORLD_CONNECT}{enums.KeeperLevelName.LEVEL_020.value}", lambda state: state.has(enums.KeeperLevelName.LEVEL_020.value, world.player) & (state.count(enums.KeeperProgressiveName.PROGRESSIVE_LEVEL_CAP.value, world.player) >= 5) & state.has_group("Creatures", world.player, count=10))
+    skybirdtrill.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperLevelName.LEVEL_020.value})")
     
     for room in enums.KeeperRoomName:
         label = f"{enums.BUILD}{room}"
         room_region = world.get_region(label)
-        overworld.connect(room_region, f"{enums.OVERWORLD_CONNECT}{label}", lambda state: state.has(room, world.player))
+        in_game.connect(room_region, f"{enums.IN_GAME} - {label}", lambda state: state.has(room, world.player))
 
     if world.options.IncludeImpsInPool:
         label = f"{enums.ATTRACT}{enums.KeeperImpName}"
         creature_region = world.get_region(label)
-        overworld.connect(creature_region, f"{enums.OVERWORLD_CONNECT}{label}", lambda state: state.has(enums.KeeperImpName, world.player))
+        in_game.connect(creature_region, f"{enums.IN_GAME} - {label}", lambda state: state.has(enums.KeeperImpName, world.player))
 
     if world.options.secret_levels:
         secret1 = world.get_region(get_val(enums.KeeperSecretLevelName.LEVEL_100.value))
@@ -114,6 +137,12 @@ def connect_regions(world: DungeonKeeperWorld) -> None:
         overworld.connect(secret4, f"{enums.OVERWORLD_CONNECT}{enums.KeeperSecretLevelName.LEVEL_103.value}", lambda state: state.has(enums.KeeperSecretLevelName.LEVEL_103.value, world.player))
         overworld.connect(secret5, f"{enums.OVERWORLD_CONNECT}{enums.KeeperSecretLevelName.LEVEL_104.value}", lambda state: state.has(enums.KeeperSecretLevelName.LEVEL_104.value, world.player))
         overworld.connect(secret6, f"{enums.OVERWORLD_CONNECT}{enums.KeeperSecretLevelName.LEVEL_105.value}", lambda state: state.has(enums.KeeperSecretLevelName.LEVEL_105.value, world.player))
+        secret1.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperSecretLevelName.LEVEL_100.value})")
+        secret2.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperSecretLevelName.LEVEL_101.value})")
+        secret3.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperSecretLevelName.LEVEL_102.value})")
+        secret4.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperSecretLevelName.LEVEL_103.value})")
+        secret5.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperSecretLevelName.LEVEL_104.value})")
+        secret6.connect(in_game, f"{enums.IN_GAME} ({enums.KeeperSecretLevelName.LEVEL_105.value})")
 
     # You can then connect the Entrance to the target region.
 
