@@ -4,26 +4,6 @@
 --
 -- ********************************************
 
-APSettings = require("ap_settings")
-BoxLocations = require("box_locations")
-SentLocations = require("sent_locations")
-CommandsMain = require("commands_main")
-ReceivedLocations = require("received_locations")
-
---will get called when the game starts
-function OnGameStart()
-	CommandsMain.MainSetup()
-    Startup()
-    LevelStatus()
-    ItemStatus()
-    IncreaseStartingGold()
-end
-
-function OnGameLoad()
-      QuickMessage("Game loaded.", "ARCHIPELAGO_ICON")
-      CommandsMain.MainSetup()
-end
-
 function Startup()
     --ConcealMapRect(PLAYER0, 187, 328, 24, 24)
     --RevealMapRect(PLAYER0,34,100,3,3)
