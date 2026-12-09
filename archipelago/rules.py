@@ -178,11 +178,11 @@ def set_all_rules(world: DungeonKeeperWorld) -> None:
     location_rules[f"{get_val(KeeperLevelName.LEVEL_020)} Hero Fortress Centre"] = Has(get_val(KeeperRoomName.TRAINING)) # would be awful having to fight level 10 Tentacles with level 1 creatures
     location_rules[f"{get_val(KeeperLevelName.LEVEL_020)} Hero Fortress West"] = Has(get_val(KeeperRoomName.TRAINING)) # would be awful having to fight level 10 Tentacles with level 1 creatures
 
-    if world.options.CreatureType in (0, 2):
+    if world.options.CreatureType != 1:  # If Not equal to "Heros Only"
         for creature in KeeperCreatureName:
             location_rules[f"{ATTRACT}{get_val(creature)}"] = lambda state, thing = creature: (can_use_creature(state, world.player, thing))
 
-    if world.options.CreatureType in (1, 2):
+    if world.options.CreatureType != 0: # If not equal to "Creatures only"
         for creature in KeeperHeroName:
             location_rules[f"{ATTRACT}{get_val(creature)}"] = lambda state, thing = creature: (can_use_creature(state, world.player, thing))
 
