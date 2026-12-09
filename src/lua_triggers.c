@@ -155,6 +155,21 @@ void lua_on_game_load()
 	}
 }
 
+void lua_on_game_exit(TbBool is_game_over)
+{
+    SYNCDBG(6, "Starting");
+    lua_getglobal(Lvl_script, "OnGameExit");
+    if (lua_isfunction(Lvl_script, -1))
+    {
+        lua_pushboolean(Lvl_script, is_game_over);
+        CheckLua(Lvl_script, lua_pcall(Lvl_script, 1, 0, 0), "OnGameExit");
+    }
+    else
+    {
+        lua_pop(Lvl_script, 1);
+    }
+}
+
 // hook for archipelago's callback on receiving items
 void lua_on_item_received(int itemid)
 {

@@ -8,6 +8,7 @@ from enum import IntEnum, StrEnum
 
 GAME_NAME = "Dungeon Keeper"
 OVERWORLD = "Overworld"
+IN_GAME = "In Game"
 OVERWORLD_CONNECT = "Overworld to "
 ATTRACT = "Attract "
 BUILD = "Build "
