@@ -465,49 +465,24 @@ end
 function IncreaseStartingImps()
     local startingimpscount = ReceivedLocationsTable.Count(707)
     --local startingimps = 4 + (startingimpscount * 32)
+    local imp_levels = {}
     if startingimpscount == 0 then
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
+        imp_levels = {1, 1, 1, 1}
     elseif startingimpscount == 1 then
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
+        imp_levels = {1, 1, 1, 1, 1, 1}
         print("Starting Imps " .. startingimpscount .. " (6xLv1) Unlocked")
     elseif startingimpscount == 2 then
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,1,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
+        imp_levels = {1, 1, 1, 1, 2, 2, 2, 2}
         print("Starting Imps " .. startingimpscount .. " (4xLv1 + 4xLv2) Unlocked")
     elseif startingimpscount == 3 then
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,2,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
+        imp_levels = {2, 2, 2, 2, 2, 2, 3, 3}
         print("Starting Imps " .. startingimpscount .. " (6xLv2 + 2xLv3) Unlocked")
     elseif startingimpscount >= 4 then
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
-        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,3,0,"JUMP")
+        imp_levels = {3, 3, 3, 3, 3, 3, 3, 3}
         print("Starting Imps 4 (8xLv3) Unlocked")
+    end
+    for _, level in ipairs(imp_levels) do
+        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,level,0,"JUMP")
     end
 end
 
