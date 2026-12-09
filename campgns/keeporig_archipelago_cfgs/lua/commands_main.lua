@@ -1,124 +1,5 @@
---[[
-LOCATION_NAME_TO_ID[Attract Imp] = 12001
-LOCATION_NAME_TO_ID[Attract Tunneller] = 12002
-LOCATION_NAME_TO_ID[Attract Knight] = 12003
-LOCATION_NAME_TO_ID[Attract Avatar] = 12004
-LOCATION_NAME_TO_ID[Attract Fly] = 12005
-LOCATION_NAME_TO_ID[Attract Beetle] = 12006
-LOCATION_NAME_TO_ID[Attract Spider] = 12007
-LOCATION_NAME_TO_ID[Attract Demon Spawn] = 12008
-LOCATION_NAME_TO_ID[Attract Warlock] = 12009
-LOCATION_NAME_TO_ID[Attract Troll] = 12010
-LOCATION_NAME_TO_ID[Attract Bile Demon] = 12011
-LOCATION_NAME_TO_ID[Attract Orc] = 12012
-LOCATION_NAME_TO_ID[Attract Mistress] = 12013
-LOCATION_NAME_TO_ID[Attract Dragon] = 12014
-LOCATION_NAME_TO_ID[Attract Skeleton] = 12015
-LOCATION_NAME_TO_ID[Attract Ghost] = 12016
-LOCATION_NAME_TO_ID[Attract Tentacle] = 12017
-LOCATION_NAME_TO_ID[Attract Hound] = 12018
-LOCATION_NAME_TO_ID[Attract Horned Reaper] = 12019
-LOCATION_NAME_TO_ID[Attract Vampire] = 12020
-LOCATION_NAME_TO_ID[Attract Druid] = 12021
-LOCATION_NAME_TO_ID[Attract Maiden] = 12022
-LOCATION_NAME_TO_ID[Attract Thief] = 12023
-LOCATION_NAME_TO_ID[Attract Barbarian] = 12024
-LOCATION_NAME_TO_ID[Attract Giant] = 12025
-LOCATION_NAME_TO_ID[Attract Wizard] = 12026
-LOCATION_NAME_TO_ID[Attract Fairy] = 12027
-LOCATION_NAME_TO_ID[Attract Archer] = 12028
-LOCATION_NAME_TO_ID[Attract Mountain Dwarf] = 12029
-LOCATION_NAME_TO_ID[Attract Monk] = 12030
-LOCATION_NAME_TO_ID[Attract Samurai] = 12031
-LOCATION_NAME_TO_ID[Attract Priestess] = 12032
-LOCATION_NAME_TO_ID[Attract Time Mage] = 12033
-]]
-
-TempleRecipes = require("temple_recipe_table")
-
 --Commands to be run and saved/loaded in every level.
 CommandsMain = {}
-
--- BIT-MASK HELPER FUNCTIONS -------------------------------------------------------------------------------------------
-local max_bitmask_value = 256 -- Local area to reference, in case it's changed in C at a later date.
-
----Basic validation that the variable fits within the mask range we can fit into our MetaVault value.
----@param value number
----@return boolean
-local function IsValid15BitMask(value)
-      if type(value) ~= "number" then
-            return false -- In case it's not a number (why did someone do this?)
-      end
-      if math.floor(value) ~= value then
-            return false -- In case it's a float and not an int (which is what we expect)
-      end
-      if value < 0 or value > 32767 then
-            return false -- A general 'bounds' check that we are in legal '15-bit' range.
-      end
-      return true
-end
-
----Performs the function inside `callback` for each input in `entries`
----@param bit_value number Variable to check against
----@param entries table<any> Table of up to *15* entries, any more are dropped (less is fine)
----@param callback fun(key: any, result: boolean)
-function CommandsMain.ForEachBitInMask(bit_value, entries, callback)
-      assert(IsValid15BitMask(bit_value) == true, "bit_value didn't appear to be a valid bitmask")
-      assert(type(entries) == "table", "Entries was not given a valid table")
-      assert(#entries > 0, "Entries MUST have at least one argument")
-      assert(type(callback) == "function", "Must provide function to handle each result")
-      local mask = 1
-      for index = 1, math.min(#entries, 15) do
-            callback(entries[index], math.floor(bit_value / mask) % 2 == 1)
-            mask = mask * 2
-      end
-end
-
----Iterate through each thing in `entries` and after finishing write the result to MetaValue `meta_index`
----@param meta_index number which meta-index to save to
----@param entries table<any> Table of up to *15* entries, any more are dropped (less is fine)
----@param callback fun(key: any, result: boolean)
-function CommandsMain.CalculateAndWriteMetaBitmask(meta_index, entries, callback)
-      assert(type(meta_index) == "number", "meta_index must be a number")
-      assert(meta_index > 0 and meta_index <= max_bitmask_value and math.floor(meta_index) == meta_index, "meta_index must be a whole-number within 1 - " .. max_bitmask_value)
-      assert(type(entries) == "table", "Entries was not given a valid table")
-      assert(#entries > 0, "Entries MUST have at least one argument")
-      assert(type(callback) == "function", "Must provide function to handle each result")
-      local mask_value = 0
-      for index = 1, math.min(#entries, 15) do
-            local result = callback(entries[index])
-            assert(type(result) == "boolean", "Callback MUST return true/false")
-            mask_value = _G.WriteAndGetBitmaskValue(mask_value, index, result)
-      end
-      if GetMetaValue(meta_index) == mask_value then
-            return -- Not modifying. Don't need to do anything.
-      end
-      SetMetaValue(meta_index, mask_value)
-end
-
----Writes and returns the calculated 15-Bitmask of `input`, after changing `index` to `value`
----@param input number starting value to modify
----@param index number Position in it to write to
----@param value boolean Value to assign to the mask
-function CommandsMain.WriteAndGetBitmaskValue(input, index, value)
-      assert(type(input) == "number", "input must be a number")
-      assert(IsValid15BitMask(input), "input is NOT a valid bitmask")
-      assert(type(index) == "number", "index must be a number")
-      assert(index > 0 and index <= 15 and math.floor(index) == index, "index must be a whole-number within 1 - 15")
-      assert(type(value) == "boolean", "value must be true or false")
-      local mask = 2 ^ (index - 1)
-      local mask_value = (math.floor(input / mask) % 2) == 1
-      if mask_value == value then
-            return input -- Not modifying. Don't need to do anything.
-      end
-      if value then
-            input = input + mask
-      else
-            input = input - mask
-      end
-      return input
-end
--- END OF BIT-MASK HELPER FUNCTIONS ------------------------------------------------------------------------------------
 
 function CommandsMain.MainSetup()
       RunDKScriptCommand("SET_NEXT_LEVEL(1000)")
@@ -128,38 +9,121 @@ function CommandsMain.MainSetup()
       end
 end
 
---[[
-Examples of new trigger functions
-
 function OnCreatureFromPortal(creature)
-    local owner = creature.owner ~= nil and creature.owner or "Unknown"
-    local msg = creature.name .. " arrives! owned by: " .. tostring(owner)
-    print(msg)
-    QuickMessage(msg)
+      --local owner = creature.owner ~= nil and creature.owner or "Unknown"
+      --local msg = creature.name .. " arrives! owned by: " .. tostring(owner)
+      --print(msg)
+      --QuickMessage(msg)
+      local location_id = ItemLocationTables.CreatureLocations[creature.name]
+      if creature.owner == PLAYER0 and not SentLocations.Has(location_id) then
+            local location_msg = "Attracted " .. creature.name .. " for the first time!"
+            SendLocation(location_id)
+            print(location_msg)
+            QuickMessage(location_msg, "ARCHIPELAGO_ICON")
+            local checked = GetAPCheckedLocations() or {}
+            for index, id in pairs(checked) do
+                  print(tostring(index) .. " = " .. tostring(id))
+            end
+      end
 end
 
 function OnBuildRoom(room)
-    local owner = room.owner ~= nil and room.owner or "Unknown"
-    local msg = "Room built! owned by: " .. tostring(owner)
-    print(msg)
-    QuickMessage(msg)
-    --This is technically "per tile". Very spammy!
+      --local owner = room.owner ~= nil and room.owner or "Unknown"
+      --local msg = "Room built! owned by: " .. tostring(owner)
+      --print(msg)
+      --QuickMessage(msg)
+      --This is technically "per tile". Very spammy!
+      local location_id = ItemLocationTables.RoomLocations[room.name]
+      if room.owner == PLAYER0 and not SentLocations.Has(location_id) then
+            local location_msg = "Built " .. room.name .. " for the first time!"
+            SendLocation(location_id)
+            print(location_msg)
+            QuickMessage(location_msg, "ARCHIPELAGO_ICON")
+            local checked = GetAPCheckedLocations() or {}
+            for index, id in pairs(checked) do
+                  print(tostring(index) .. " = " .. tostring(id))
+            end
+      end
 end
 
 function OnResearchCompleted(player, research, research_type)
-    local thing = research_type == 1 and "Spell" or research_type == 2 and "Room" or research_type == 3 and "Creature" or "Unknown"
-    local msg = "Research of '" .. research .. "' which is type '" .. thing .. "' completed by PLAYER" .. player.playerId
-    print(msg)
-    QuickMessage(msg)
+      --local thing = research_type == 1 and "Spell" or research_type == 2 and "Room" or research_type == 3 and "Creature" or "Unknown"
+      --local msg = "Research of '" .. research .. "' which is type '" .. thing .. "' completed by PLAYER" .. player.playerId
+      --print(msg)
+      --QuickMessage(msg)
+      print("Player: " .. tostring(player)", Research: " .. research)
+      local location_id = ItemLocationTables.RoomLocations[research]
+      if player == PLAYER0 and research_type == 1 and not SentLocations.Has(location_id) then
+            local location_msg = "Researched " .. research .. " for the first time!"
+            SendLocation(location_id)
+            print(location_msg)
+            QuickMessage(location_msg, "ARCHIPELAGO_ICON")
+            local checked = GetAPCheckedLocations() or {}
+            for index, id in pairs(checked) do
+                  print(tostring(index) .. " = " .. tostring(id))
+            end
+      end
 end
 
 function OnItemManufactured(item, item_type)
-    local owner = item.owner ~= nil and item.owner or "Unknown"
-    local thing = item_type == 1 and "Trap" or item_type == 2 and "Door" or "Unknown/Special"
-    local msg = "A " .. thing .. " was manufactured owned by: " .. tostring(owner)
-    print(msg)
-    QuickMessage(msg)
+      --local owner = item.owner ~= nil and item.owner or "Unknown"
+      --local thing = item_type == 1 and "Trap" or item_type == 2 and "Door" or "Unknown/Special"
+      --local msg = "A " .. thing .. " was manufactured owned by: " .. tostring(owner)
+      --print(msg)
+      --QuickMessage(msg)
+      local location_id
+      if item_type == 1 then
+            location_id = ItemLocationTables.TrapLocations[item]
+      elseif item_type == 2 then
+            location_id = ItemLocationTables.DoorLocations[item]
+      end
+      if item.owner == PLAYER0 and not SentLocations.Has(location_id) then
+            local location_msg = "Manufactured " .. item .. " for the first time!"
+            SendLocation(location_id)
+            print(location_msg)
+            QuickMessage(location_msg, "ARCHIPELAGO_ICON")
+            local checked = GetAPCheckedLocations() or {}
+            for index, id in pairs(checked) do
+                  print(tostring(index) .. " = " .. tostring(id))
+            end
+      end
 end
+
+GoldSlabsMinedByPlayer = GetMetaValue(VaultIndex.GOLD) or 0 -- Stash it in a META value, otherwise we could rewind/lose progress between saves
+function OnGoldVeinMined(player, x, y)
+      if player == PLAYER0 then
+            GoldSlabsMinedByPlayer = GoldSlabsMinedByPlayer + 1
+            print("Gold slabs mined by PLAYER0: " .. GoldSlabsMinedByPlayer)
+      end
+end
+
+function OnExitLevel(is_level_finished) -- Fires when we leave a level for any reason, good spot for meta saves to reduce disk usage
+      SetMetaValue(VaultIndex.GOLD, GoldSlabsMinedByPlayer)
+end
+
+--[[
+function GoldMiningItemSending()
+      if GoldSlabsMinedByPlayer >= 50 then
+            SendLocation(20001)
+      end
+      if GoldSlabsMinedByPlayer >= 200 then
+            SendLocation(20002)
+      end
+      if GoldSlabsMinedByPlayer >= 500 then
+            SendLocation(20003)
+      end
+      if GoldSlabsMinedByPlayer >= 1000 then
+            SendLocation(20004)
+      end
+      if GoldSlabsMinedByPlayer >= 2500 then
+            SendLocation(20005)
+      end
+end
+]]
+--(50k/200k/500k/1M/2.5M)
+
+--[[
+Examples of new trigger functions
 
 function OnRaiseUndead(creature)
     local owner = creature.owner ~= nil and creature.owner or "Unknown"
@@ -184,7 +148,7 @@ function Setup()
       --(Value, {List,Of,Things}, Function() --TO THING end)
       -- {List,Of,Things} can have AT MAXIMUM 15 things!! Anything extra gets dropped.
       local example_list = {"FLY", "BUG", "SPIDER", "DEMONSPAWN"}
-      CommandsMain.ForEachBitInMask(GetMetaValue(1), example_list,
+      _G.ForEachBitInMask(GetMetaValue(VaultIndex.CREATURES_ONE), example_list,
             function(key, result) -- 'key' can be anything, "string", "number", or even a function() if you wanna get wild.
                   -- You can pass in 'anything' ("string", number or even a function() if your crazy!!) so remember what you give it.
                   -- result will ALWAYS be TRUE or FALSE, if it exists within the value.
@@ -194,8 +158,7 @@ function Setup()
       --(Value, {List,Of,Things}, Function() --TO THING end)
       -- Again, {List,Of,Things} can have AT MAXIMUM 15 things!! Anything extra gets dropped.
       -- Function() **MUST** return TRUE/FALSE.
-      CommandsMain.WriteToMetaBitmask(1, 1, true)
-      CommandsMain.CalculateAndWriteMetaBitmask(1, example_list,
+      _G.CalculateAndWriteMetaBitmask(VaultIndex.CREATURES_ONE, example_list,
               function(key) -- Purely for example...
                     if key == "FLY" then
                           return true

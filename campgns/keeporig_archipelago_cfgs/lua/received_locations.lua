@@ -181,6 +181,9 @@ ChecksTable = {
     [703] = {id=703, internal_name="",                    name="Progressive Starting Gold",    string="",          thing="",       text="Progressive Starting Gold Unlocked"},  --Increase starting gold by 1250 (starts at 2500)
     [704] = {id=704, internal_name="",                    name="Progressive Portal Speed",     string="",          thing="",       text="Progressive Portal Speed Unlocked"},  --Increases Portal speed (decreases wait) by 125 (starts at 750)
     [705] = {id=705, internal_name="",                    name="Progressive Hand Size",        string="",          thing="",       text="Progressive Hand Size Unlocked"},  --Increase hand size by 2 (default 4)
+    [706] = {id=706, internal_name="",                    name="Progressive Efficiency",       string="",          thing="",       text="Progressive Efficiency Unlocked"},  --Increases efficiency by 12.5% (default 100%, max 150%)
+    [707] = {id=707, internal_name="",                    name="Progressive Starting Imps",    string="",          thing="",       text="Progressive Starting Imps Unlocked"},  --Increases no. starting Imps
+
     -- also do progressive hand size, progressive starting unlocks?, progressive starting imps, progressive portal speed.
 --Heroes
     [801]  = {id=801,   internal_name="THIEF",                                        name="Thief",                        string="",       thing="THIEF",       text="Attract Thief"},           --unlocked from start in default hero settings
@@ -222,7 +225,7 @@ local IncludeFXSpells = APSettings.KeeperFXSpells
 local IncludeFXRecipes = APSettings.KeeperFXRecipes
 local IncludeImpsInPool = APSettings.IncludeImpsInPool
 local SplitHandPower = false
-local IncludeHeroes = APSettings.AddHeroes
+local CreatureType = APSettings.CreatureType --"Creatures"/"Heroes"/"Both"
 local IncludeTunnellersInPool = APSettings.IncludeTunnellersInPool
 local IncludeKnightsInPool = APSettings.IncludeKnightsInPool
 local IncludeAvatarsInPool = APSettings.IncludeAvatarsInPool
@@ -388,6 +391,10 @@ function UnlockProgressive(itemid)
             IncreasePortalSpeed()
       elseif itemid == 705 then
             IncreaseHandSize()
+      elseif itemid == 706 then
+            IncreaseEfficiency()
+      --elseif itemid == 707 then
+            --IncreaseStartingImps() -- also only called on level start.
       end
 end
 
@@ -440,6 +447,42 @@ function IncreaseHandSize()
     --SetGameRule("MaxThingsInHand",handSize) --originally used RunDKScriptCommand but all other players are CPUs anyway.
     if handsizecount > 0 then
         print("Progressive Hand Size " .. handsizecount .. " (" .. handSize.. " things) Unlocked")
+    end
+end
+
+function IncreaseEfficiency()
+    local efficiencycount = ReceivedLocationsTable.Count(706)
+    local efficiency = 256 + (efficiencycount * 32)
+    RunDKScriptCommand("SET_GAME_RULE(TrainEfficiency," .. efficiency .. ",PLAYER0)")
+    RunDKScriptCommand("SET_GAME_RULE(WorkEfficiency," .. efficiency .. ",PLAYER0)")
+    RunDKScriptCommand("SET_GAME_RULE(ResearchEfficiency," .. efficiency .. ",PLAYER0)")
+    RunDKScriptCommand("SET_GAME_RULE(ScavengeEfficiency," .. efficiency .. ",PLAYER0)")
+    if efficiencycount > 0 then
+        print("Efficiency Boost " .. efficiencycount .. " (" .. 100+12.5*efficiencycount.. "%) Unlocked")
+    end
+end
+
+function IncreaseStartingImps()
+    local startingimpscount = ReceivedLocationsTable.Count(707)
+    --local startingimps = 4 + (startingimpscount * 32)
+    local imp_levels = {}
+    if startingimpscount == 0 then
+        imp_levels = {1, 1, 1, 1}
+    elseif startingimpscount == 1 then
+        imp_levels = {1, 1, 1, 1, 1, 1}
+        print("Starting Imps " .. startingimpscount .. " (6xLv1) Unlocked")
+    elseif startingimpscount == 2 then
+        imp_levels = {1, 1, 1, 1, 2, 2, 2, 2}
+        print("Starting Imps " .. startingimpscount .. " (4xLv1 + 4xLv2) Unlocked")
+    elseif startingimpscount == 3 then
+        imp_levels = {2, 2, 2, 2, 2, 2, 3, 3}
+        print("Starting Imps " .. startingimpscount .. " (6xLv2 + 2xLv3) Unlocked")
+    elseif startingimpscount >= 4 then
+        imp_levels = {3, 3, 3, 3, 3, 3, 3, 3}
+        print("Starting Imps 4 (8xLv3) Unlocked")
+    end
+    for _, level in ipairs(imp_levels) do
+        AddCreatureToLevel("PLAYER0","IMP",PLAYER0,level,0,"JUMP")
     end
 end
 

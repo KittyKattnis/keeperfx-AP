@@ -4,26 +4,6 @@
 --
 -- ********************************************
 
-APSettings = require("ap_settings")
-BoxLocations = require("box_locations")
-SentLocations = require("sent_locations")
-CommandsMain = require("commands_main")
-ReceivedLocations = require("received_locations")
-
---will get called when the game starts
-function OnGameStart()
-	CommandsMain.MainSetup()
-    Startup()
-    LevelStatus()
-    ItemStatus()
-    IncreaseStartingGold()
-end
-
-function OnGameLoad()
-      QuickMessage("Game loaded.", "ARCHIPELAGO_ICON")
-      CommandsMain.MainSetup()
-end
-
 function Startup()
     --ConcealMapRect(PLAYER0, 187, 328, 24, 24)
     --RevealMapRect(PLAYER0,34,100,3,3)
@@ -216,7 +196,7 @@ end
 
 function ItemStatus()
     local id_width_limit = 21 -- as in, width on the map itself before it starts digging into the rock.
-    --Creatures
+    --Creatures, to update so it removes them if playing heroes only.
     local creature_id_max = 16
     if APSettings.KeeperFXCreatures then creature_id_max = 18 end
     for itemid = 1, id_width_limit do
@@ -266,7 +246,8 @@ function ItemStatus()
         end
     end
     --Heroes
-    if not APSettings.AddHeroes then
+    if APSettings.CreatureType == "Creatures" then
+    --i.e. not "Heroes" or "Both"
         for slab_x = 32, 59 do
             for slab_y = 38, 43 do
                 ChangeSlabType(slab_x, slab_y, "ABYSS", "NONE")
