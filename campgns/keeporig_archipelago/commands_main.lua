@@ -33,10 +33,9 @@ LOCATION_NAME_TO_ID[Attract Samurai] = 12031
 LOCATION_NAME_TO_ID[Attract Priestess] = 12032
 LOCATION_NAME_TO_ID[Attract Time Mage] = 12033
 ]]
-
+VaultIndex = require("meta_vault_table")
 TempleRecipes = require("temple_recipe_table")
 ItemLocationTables = require("item_location_tables")
-
 --Commands to be run and saved/loaded in every level.
 CommandsMain = {}
 
@@ -209,12 +208,16 @@ function OnItemManufactured(item, item_type)
       end
 end
 
-GoldSlabsMinedByPlayer = GoldSlabsMinedByPlayer or 0
+GoldSlabsMinedByPlayer = GetMetaValue(VaultIndex.GOLD) or 0 -- Stash it in a META value, otherwise we could rewind/lose progress between saves
 function OnGoldVeinMined(player, x, y)
       if player == PLAYER0 then
-            GoldSlabsMinedByPlayer = GoldSlabsMinedByPlayer + 1 or 1
+            GoldSlabsMinedByPlayer = GoldSlabsMinedByPlayer + 1
             print("Gold slabs mined by PLAYER0: " .. GoldSlabsMinedByPlayer)
       end
+end
+
+function OnExitLevel(is_level_finished) -- Fires when we leave a level for any reason, good spot for meta saves to reduce disk usage
+      SetMetaValue(VaultIndex.GOLD, GoldSlabsMinedByPlayer)
 end
 
 --[[
@@ -264,7 +267,7 @@ function Setup()
       --(Value, {List,Of,Things}, Function() --TO THING end)
       -- {List,Of,Things} can have AT MAXIMUM 15 things!! Anything extra gets dropped.
       local example_list = {"FLY", "BUG", "SPIDER", "DEMONSPAWN"}
-      CommandsMain.ForEachBitInMask(GetMetaValue(1), example_list,
+      CommandsMain.ForEachBitInMask(GetMetaValue(VaultIndex.CREATURES_ONE), example_list,
             function(key, result) -- 'key' can be anything, "string", "number", or even a function() if you wanna get wild.
                   -- You can pass in 'anything' ("string", number or even a function() if your crazy!!) so remember what you give it.
                   -- result will ALWAYS be TRUE or FALSE, if it exists within the value.
@@ -274,8 +277,7 @@ function Setup()
       --(Value, {List,Of,Things}, Function() --TO THING end)
       -- Again, {List,Of,Things} can have AT MAXIMUM 15 things!! Anything extra gets dropped.
       -- Function() **MUST** return TRUE/FALSE.
-      CommandsMain.WriteToMetaBitmask(1, 1, true)
-      CommandsMain.CalculateAndWriteMetaBitmask(1, example_list,
+      CommandsMain.CalculateAndWriteMetaBitmask(VaultIndex.CREATURES_ONE, example_list,
               function(key) -- Purely for example...
                     if key == "FLY" then
                           return true
